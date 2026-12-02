@@ -5,6 +5,9 @@
 #include <nonlinfunc.hpp>
 #include <timestepper.hpp>
 
+#include <string>
+#include <iomanip>
+
 using namespace ASC_ode;
 
 
@@ -35,10 +38,12 @@ public:
 };
 
 
-int main()
+int main(int argc, char* argv[])
 {
-  double tend = 4*std::numbers::pi;
-  int steps = 100;
+  double tend = (argc > 2 ? std::stod(argv[2]) : 4.0)
+                * std::numbers::pi;
+
+  int steps = argc > 1 ? std::stoi(argv[1]) : 100;
   double tau = tend/steps;
 
   Vector<> y = { 1, 0 };  // initializer list
@@ -47,7 +52,10 @@ int main()
   ExplicitEuler stepper(rhs);
   // ImplicitEuler stepper(rhs);
 
-  std::ofstream outfile ("output_test_ode.txt");
+  std::ofstream outfile(
+      argc > 3 ? argv[3] : "output_test_ode.txt"
+  );
+  outfile << std::setprecision(17);  
   std::cout << 0.0 << "  " << y(0) << " " << y(1) << std::endl;
   outfile << 0.0 << "  " << y(0) << " " << y(1) << std::endl;
 
