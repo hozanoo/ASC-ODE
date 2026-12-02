@@ -15,3 +15,31 @@ target_link_libraries (test_ode PUBLIC nanoblas)
 add_executable (demo_autodiff demos/demo_autodiff.cpp)
 target_link_libraries (demo_autodiff PUBLIC nanoblas)
 
+# Automated convergence tests
+include(CTest)
+
+if(BUILD_TESTING)
+  include(FetchContent)
+
+  FetchContent_Declare(
+    Catch2
+    GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+    GIT_TAG v3.8.1
+    GIT_SHALLOW TRUE
+  )
+
+  FetchContent_MakeAvailable(Catch2)
+
+  add_executable(test_convergence tests/test_convergence.cpp)
+
+  target_link_libraries(
+    test_convergence
+    PRIVATE nanoblas Catch2::Catch2WithMain
+  )
+
+  list(APPEND CMAKE_MODULE_PATH "${catch2_SOURCE_DIR}/extras")
+
+  include(Catch)
+  catch_discover_tests(test_convergence)
+endif()
+
