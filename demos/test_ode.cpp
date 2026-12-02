@@ -61,6 +61,10 @@ int main(int argc, char* argv[])
     stepper = std::make_unique<ExplicitEuler>(rhs);
   else if (method == "improved")
     stepper = std::make_unique<ImprovedEuler>(rhs);
+  else if (method == "implicit")
+    stepper = std::make_unique<ImplicitEuler>(rhs);
+  else if (method == "crank_nicolson")
+    stepper = std::make_unique<CrankNicolson>(rhs);
   else
   {
     std::cerr << "Unknown method: " << method << std::endl;
