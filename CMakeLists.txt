@@ -43,3 +43,6 @@ if(BUILD_TESTING)
   catch_discover_tests(test_convergence)
 endif()
 
+add_executable (test_rc demos/test_rc.cpp)
+target_link_libraries (test_rc PUBLIC nanoblas)
+
