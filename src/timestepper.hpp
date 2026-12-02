@@ -36,6 +36,31 @@ namespace ASC_ode
     }
   };
 
+    // Improved Euler method (explicit midpoint method)
+  class ImprovedEuler : public TimeStepper
+  {
+    Vector<> m_vecf;
+    Vector<> m_midpoint;
+
+  public:
+    ImprovedEuler(std::shared_ptr<NonlinearFunction> rhs)
+    : TimeStepper(rhs), m_vecf(rhs->dimF()),
+      m_midpoint(rhs->dimX()) {}
+
+    void doStep(double tau, VectorView<double> y) override
+    {
+      this->m_rhs->evaluate(y, m_vecf);
+
+      for (size_t i = 0; i < m_rhs->dimX(); i++)
+        m_midpoint(i) = y(i) + 0.5 * tau * m_vecf(i);
+
+      this->m_rhs->evaluate(m_midpoint, m_vecf);
+
+      y += tau * m_vecf;
+    }
+  };
+
+  
   // solves y - y_n - tau f(y) = 0 with Newton's method. The equation is built once
   // by the function algebra, y_n and tau are updated in every step.
   class ImplicitEuler : public TimeStepper

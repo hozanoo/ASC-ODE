@@ -8,6 +8,10 @@
 #include <string>
 #include <iomanip>
 
+
+#include <memory>
+
+
 using namespace ASC_ode;
 
 
@@ -49,7 +53,20 @@ int main(int argc, char* argv[])
   Vector<> y = { 1, 0 };  // initializer list
   auto rhs = std::make_shared<MassSpring>(1.0, 1.0);
   
-  ExplicitEuler stepper(rhs);
+  std::string method = argc > 4 ? argv[4] : "explicit";
+
+  std::unique_ptr<TimeStepper> stepper;
+
+  if (method == "explicit")
+    stepper = std::make_unique<ExplicitEuler>(rhs);
+  else if (method == "improved")
+    stepper = std::make_unique<ImprovedEuler>(rhs);
+  else
+  {
+    std::cerr << "Unknown method: " << method << std::endl;
+    return 1;
+  }
+  
   // ImplicitEuler stepper(rhs);
 
   std::ofstream outfile(
@@ -61,7 +78,7 @@ int main(int argc, char* argv[])
 
   for (int i = 0; i < steps; i++)
   {
-     stepper.doStep(tau, y);
+     stepper->doStep(tau, y);
 
      std::cout << (i+1) * tau << "  " << y(0) << " " << y(1) << std::endl;
      outfile << (i+1) * tau << "  " << y(0) << " " << y(1) << std::endl;
