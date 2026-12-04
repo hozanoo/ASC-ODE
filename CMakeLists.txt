@@ -44,6 +44,10 @@ if(BUILD_TESTING)
   add_executable(test_autodiff tests/test_autodiff.cpp)
   target_link_libraries(test_autodiff PRIVATE nanoblas Catch2::Catch2WithMain)
   catch_discover_tests(test_autodiff)
+
+  add_executable(test_adaptive tests/test_adaptive.cpp)
+  target_link_libraries(test_adaptive PRIVATE nanoblas Catch2::Catch2WithMain)
+  catch_discover_tests(test_adaptive)
 endif()
 
 add_executable (test_rc demos/test_rc.cpp)
@@ -58,3 +62,5 @@ target_link_libraries (demo_butcher_19_5 PUBLIC nanoblas)
 
 add_executable (demo_gauss_points_19_5 demos/demo_gauss_points_19_5.cpp)
 target_link_libraries (demo_gauss_points_19_5 PUBLIC nanoblas)
+
+
