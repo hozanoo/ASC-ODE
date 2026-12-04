@@ -73,3 +73,83 @@ TEST_CASE("AutoDiff second derivatives", "[autodiff]")
   REQUIRE(reciprocal.deriv()[0].value() == Approx(-0.25));
   REQUIRE(reciprocal.deriv()[0].deriv()[0] == Approx(0.25));
 }
+
+
+TEST_CASE("AutoDiff mathematical functions", "[autodiff]")
+{
+  AutoDiff<2> x = Variable<0>(2.0);
+  AutoDiff<2> y = Variable<1>(3.0);
+
+  auto check = [](const AutoDiff<2>& result,
+                  double value, double dx, double dy)
+  {
+    REQUIRE(result.value() == Approx(value));
+    REQUIRE(result.deriv()[0] == Approx(dx).margin(1e-12));
+    REQUIRE(result.deriv()[1] == Approx(dy).margin(1e-12));
+  };
+
+  check(sin(x), std::sin(2.0), std::cos(2.0), 0.0);
+
+  check(cos(x), std::cos(2.0), -std::sin(2.0), 0.0);
+
+  check(exp(x), std::exp(2.0), std::exp(2.0), 0.0);
+
+  check(log(x), std::log(2.0), 0.5, 0.0);
+
+  // Composition of functions
+  check(
+    exp(x * y),
+    std::exp(6.0),
+    3.0 * std::exp(6.0),
+    2.0 * std::exp(6.0)
+  );
+
+  check(
+    log(x * y),
+    std::log(6.0),
+    0.5,
+    1.0 / 3.0
+  );
+}
+
+
+TEST_CASE("AutoDiff mathematical second derivatives", "[autodiff]")
+{
+  AutoDiff<1, AutoDiff<1>> x{Variable<0>(2.0)};
+
+  auto check = [](const AutoDiff<1, AutoDiff<1>>& result,
+                  double value, double first, double second)
+  {
+    REQUIRE(result.value().value() == Approx(value));
+    REQUIRE(result.deriv()[0].value() == Approx(first));
+    REQUIRE(result.deriv()[0].deriv()[0] == Approx(second));
+  };
+
+  check(
+    sin(x),
+    std::sin(2.0),
+    std::cos(2.0),
+    -std::sin(2.0)
+  );
+
+  check(
+    cos(x),
+    std::cos(2.0),
+    -std::sin(2.0),
+    -std::cos(2.0)
+  );
+
+  check(
+    exp(x),
+    std::exp(2.0),
+    std::exp(2.0),
+    std::exp(2.0)
+  );
+
+  check(
+    log(x),
+    std::log(2.0),
+    0.5,
+    -0.25
+  );
+}
