@@ -1,0 +1,75 @@
+
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch_approx.hpp>
+
+#include <autodiff.hpp>
+
+using namespace ASC_ode;
+using Catch::Approx;
+
+
+TEST_CASE("AutoDiff arithmetic operators", "[autodiff]")
+{
+  AutoDiff<2> x = Variable<0>(2.0);
+  AutoDiff<2> y = Variable<1>(4.0);
+
+  auto check = [](const AutoDiff<2>& result,
+                  double value, double dx, double dy)
+  {
+    REQUIRE(result.value() == Approx(value));
+    REQUIRE(result.deriv()[0] == Approx(dx).margin(1e-12));
+    REQUIRE(result.deriv()[1] == Approx(dy).margin(1e-12));
+  };
+
+  check(x + y, 6.0, 1.0, 1.0);
+  check(x - y, -2.0, 1.0, -1.0);
+  check(x * y, 8.0, 4.0, 2.0);
+  check(x / y, 0.5, 0.25, -0.125);
+  check(-x, -2.0, -1.0, 0.0);
+}
+
+
+TEST_CASE("AutoDiff scalar operators", "[autodiff]")
+{
+  AutoDiff<2> x = Variable<0>(2.0);
+
+  auto check = [](const AutoDiff<2>& result,
+                  double value, double dx)
+  {
+    REQUIRE(result.value() == Approx(value));
+    REQUIRE(result.deriv()[0] == Approx(dx).margin(1e-12));
+    REQUIRE(result.deriv()[1] == Approx(0.0).margin(1e-12));
+  };
+
+  check(x + 3, 5.0, 1.0);
+  check(3 + x, 5.0, 1.0);
+
+  check(x - 3, -1.0, 1.0);
+  check(3 - x, 1.0, -1.0);
+
+  check(x * 3, 6.0, 3.0);
+  check(3 * x, 6.0, 3.0);
+
+  check(x / 4, 0.5, 0.25);
+  check(4 / x, 2.0, -1.0);
+}
+
+
+TEST_CASE("AutoDiff second derivatives", "[autodiff]")
+{
+  AutoDiff<1, AutoDiff<1>> x{Variable<0>(2.0)};
+
+  // f(x) = x^2
+  auto square = x * x;
+
+  REQUIRE(square.value().value() == Approx(4.0));
+  REQUIRE(square.deriv()[0].value() == Approx(4.0));
+  REQUIRE(square.deriv()[0].deriv()[0] == Approx(2.0));
+
+  // f(x) = 1/x
+  auto reciprocal = 1.0 / x;
+
+  REQUIRE(reciprocal.value().value() == Approx(0.5));
+  REQUIRE(reciprocal.deriv()[0].value() == Approx(-0.25));
+  REQUIRE(reciprocal.deriv()[0].deriv()[0] == Approx(0.25));
+}

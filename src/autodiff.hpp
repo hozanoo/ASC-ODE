@@ -6,6 +6,7 @@
 #include <cmath>
 #include <array>
 
+#include <type_traits>
 
 namespace ASC_ode
 {
@@ -24,7 +25,6 @@ namespace ASC_ode
   // the derivative of a plain number is zero
   template <typename T = double>
   auto derivative (T v, size_t /*index*/) { return T(0); }
-
 
   // value and gradient with respect to N independent variables.
   // T can be an AutoDiff again, then we get second derivatives.
@@ -91,8 +91,7 @@ namespace ASC_ode
   }
 
   template <size_t N, typename T = double>
-  auto operator+ (T a, const AutoDiff<N, T>& b) { return AutoDiff<N, T>(a) + b; }
-
+  auto operator+ (std::type_identity_t<T> a, const AutoDiff<N, T>& b) { return AutoDiff<N, T>(a) + b; }
 
   // product rule
   template <size_t N, typename T = double>
@@ -103,6 +102,89 @@ namespace ASC_ode
       result.deriv()[i] = a.deriv()[i] * b.value() + a.value() * b.deriv()[i];
     return result;
   }
+
+
+  // addition with a scalar on the right
+  template <size_t N, typename T = double>
+  auto operator+ (const AutoDiff<N, T>& a, std::type_identity_t<T> b)
+  {
+    return a + AutoDiff<N, T>(b);
+  }
+
+
+  // subtraction rule
+  template <size_t N, typename T = double>
+  AutoDiff<N, T> operator- (const AutoDiff<N, T>& a, const AutoDiff<N, T>& b)
+  {
+    AutoDiff<N, T> result(a.value() - b.value());
+    for (size_t i = 0; i < N; i++)
+      result.deriv()[i] = a.deriv()[i] - b.deriv()[i];
+    return result;
+  }
+
+  template <size_t N, typename T = double>
+  auto operator- (std::type_identity_t<T> a, const AutoDiff<N, T>& b)
+  {
+    return AutoDiff<N, T>(a) - b;
+  }
+
+  template <size_t N, typename T = double>
+  auto operator- (const AutoDiff<N, T>& a, std::type_identity_t<T> b)
+  {
+    return a - AutoDiff<N, T>(b);
+  }
+
+
+  // unary minus
+  template <size_t N, typename T = double>
+  AutoDiff<N, T> operator- (const AutoDiff<N, T>& a)
+  {
+    AutoDiff<N, T> result(-a.value());
+    for (size_t i = 0; i < N; i++)
+      result.deriv()[i] = -a.deriv()[i];
+    return result;
+  }
+
+
+  // multiplication with scalars
+  template <size_t N, typename T = double>
+  auto operator* (std::type_identity_t<T> a, const AutoDiff<N, T>& b)
+  {
+    return AutoDiff<N, T>(a) * b;
+  }
+
+  template <size_t N, typename T = double>
+  auto operator* (const AutoDiff<N, T>& a, std::type_identity_t<T> b)
+  {
+    return a * AutoDiff<N, T>(b);
+  }
+
+
+  // quotient rule
+  template <size_t N, typename T = double>
+  AutoDiff<N, T> operator/ (const AutoDiff<N, T>& a, const AutoDiff<N, T>& b)
+  {
+    AutoDiff<N, T> result(a.value() / b.value());
+    for (size_t i = 0; i < N; i++)
+      result.deriv()[i] =
+        (a.deriv()[i] * b.value() - a.value() * b.deriv()[i])
+        / (b.value() * b.value());
+    return result;
+  }
+
+  template <size_t N, typename T = double>
+  auto operator/ (std::type_identity_t<T> a, const AutoDiff<N, T>& b)
+  {
+    return AutoDiff<N, T>(a) / b;
+  }
+
+  template <size_t N, typename T = double>
+  auto operator/ (const AutoDiff<N, T>& a, std::type_identity_t<T> b)
+  {
+    return a / AutoDiff<N, T>(b);
+  }
+
+
 
   // sin and cos of doubles must still be found next to the AutoDiff versions
   using std::sin;
