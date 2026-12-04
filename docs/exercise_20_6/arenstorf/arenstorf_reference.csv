@@ -1,0 +1,2 @@
+method,parameter,accepted,rejected,newton_failures,rhs_evaluations,final_x1,final_x2,final_v1,final_v2,closure_error_km,end_error_km,meets_target
+rk4,1048576,1048576,0,0,4194304,0.9939999999197575,-7.999869239622761e-08,-1.2612839841183096e-05,-2.001585118749228,0.03071951333365328,0.0,True
