@@ -1,0 +1,5 @@
+experiment,masses,springs,constraints,end_time,step_size,steps,max_displacement,max_constraint_residual
+chain,6,6,0,8.0,0.005,1600,11.897875646711153,
+crane,9,21,0,5.0,0.002,2500,0.3720117855049994,
+double_pendulum,2,0,2,8.0,0.005,1600,3.952140988902551,1.053490628066811e-11
+spinning_top,3,0,6,6.0,0.002,3000,1.7439125184321913,8.03784816483244e-12
