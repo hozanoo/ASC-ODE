@@ -9,7 +9,7 @@
 #include <nonlinfunc.hpp>
 #include <timestepper.hpp>
 #include <implicitRK.hpp>
-
+#include <explicitRK.hpp>
 
 using namespace ASC_ode;
 
@@ -186,3 +186,86 @@ TEST_CASE("Radau IIA 3-stage convergence")
   requireConvergenceOrder(makeRKStepper(3, false), 5, 32);
 }
 
+
+TEST_CASE("Explicit Runge-Kutta Euler convergence")
+{
+  requireConvergenceOrder(
+    [](auto rhs)
+    {
+      Matrix<> a(1, 1);
+      a = 0.0;
+
+      Vector<> b {1.0};
+      Vector<> c {0.0};
+
+      return ExplicitRungeKutta(rhs, a, b, c);
+    },
+    1, 2048
+  );
+}
+
+
+TEST_CASE("Explicit Runge-Kutta midpoint convergence")
+{
+  requireConvergenceOrder(
+    [](auto rhs)
+    {
+      Matrix<> a {
+        {0.0, 0.0},
+        {0.5, 0.0}
+      };
+
+      Vector<> b {0.0, 1.0};
+      Vector<> c {0.0, 0.5};
+
+      return ExplicitRungeKutta(rhs, a, b, c);
+    },
+    2, 128
+  );
+}
+
+
+TEST_CASE("Classical RK4 convergence")
+{
+  requireConvergenceOrder(
+    [](auto rhs)
+    {
+      Matrix<> a {
+        {0.0, 0.0, 0.0, 0.0},
+        {0.5, 0.0, 0.0, 0.0},
+        {0.0, 0.5, 0.0, 0.0},
+        {0.0, 0.0, 1.0, 0.0}
+      };
+
+      Vector<> b {
+        1.0/6, 1.0/3, 1.0/3, 1.0/6
+      };
+
+      Vector<> c {
+        0.0, 0.5, 0.5, 1.0
+      };
+
+      return ExplicitRungeKutta(rhs, a, b, c);
+    },
+    4, 64
+  );
+}
+
+
+TEST_CASE("Explicit Runge-Kutta rejects implicit tableau")
+{
+  auto rhs = std::make_shared<HarmonicOscillator>();
+
+  Matrix<> a {
+    {0.5, 0.0},
+    {0.5, 0.5}
+  };
+
+  Vector<> b {0.5, 0.5};
+  Vector<> c {0.5, 1.0};
+
+  REQUIRE_THROWS_AS(
+    ExplicitRungeKutta(rhs, a, b, c),
+    std::invalid_argument
+  );
+}
