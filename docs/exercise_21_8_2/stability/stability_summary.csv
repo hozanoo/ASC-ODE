@@ -1,0 +1,2 @@
+largest_eigenvalue,maximum_frequency,theoretical_critical_step,largest_observed_stable_step,smallest_observed_unstable_step,experimental_critical_step,relative_difference,steps_per_experiment,growth_limit
+380.1937735804838,19.498558243636474,0.10257168632725538,0.10257168632725538,0.10257231237514557,0.10257199935120048,3.0517578125700888e-06,2000,100.0

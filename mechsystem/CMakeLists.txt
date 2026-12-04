@@ -13,3 +13,6 @@ pybind11_add_module(mass_spring bind_mass_spring.cpp)
 
 add_executable (demo_pendulum_energy demo_pendulum_energy.cpp)
 target_link_libraries (demo_pendulum_energy PUBLIC nanoblas)
+
+add_executable (demo_verlet_stability demo_verlet_stability.cpp)
+target_link_libraries (demo_verlet_stability PUBLIC nanoblas)
