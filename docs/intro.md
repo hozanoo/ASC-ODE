@@ -1,69 +1,59 @@
-# Welcome to ASC-ODE's documentation!
 
+# ASC-ODE
 
-ASC-ODE is a C++ library for solving ordinary differential equations (ODEs).
-The equation is defined by the right hand side function.
-ASC-ODE provides various time-steppers which may be used for odes with right hand sides
-given by a function object.
+## Numerical Simulation and Scientific Computing I
 
-A small demo for solving a mass-spring model as first order ODE
-$$
-\begin{aligned}
-y_0^\prime & = y_1 \\
-y_1^\prime & = -\frac{k}{m} y_0
-\end{aligned}
-$$
-is here:
+TU Wien — Winter Semester 2026/27
 
-```cpp
-double tend = 4*std::numbers::pi;
-int steps = 100;
-double tau = tend/steps;
+**Project Authors**
 
-Vector<> y = { 1, 0 };  // initial conditions
-std::shared_ptr<NonlinearFunction> rhs = std::make_shared<MassSpring>(mass, stiffness);
-  
-ExplicitEuler stepper(rhs);
+- Ferreira Rambo Nicolas
+- Guryca Simon
+- Youssef Hosan
 
-std::cout << 0.0 << "  " << y(0) << " " << y(1) << std::endl;
-for (int i = 0; i < steps; i++)
-  {
-     stepper.doStep(tau, y);
-     std::cout << (i+1) * tau << "  " << y(0) << " " << y(1) << std::endl;
-  }
-```    
+This project extends the ASC-ODE C++ library with
+numerical integration methods, automatic differentiation,
+adaptive time-stepping and mechanical system simulations.
 
-The result of this simulation in phase space is shown here:
+## Documentation
 
-```{image} pictures/massspring_phase.png
-:width: 50%
-:align: center
+```{toc}
+:context: project
+:depth: 2
 ```
 
+## Numerical Simulations
 
+The documentation includes numerical experiments,
+convergence studies, stability analysis, energy
+comparisons and mechanical system simulations.
 
+![Mass-spring system](pictures/massspring_phase.png)
+
+## Available Time-Stepping Methods
+
+| Method | Order |
+|---|---:|
+| Explicit Euler | 1 |
+| Improved Euler | 2 |
+| Implicit Euler | 1 |
+| Crank-Nicolson | 2 |
+| Classical Runge-Kutta | 4 |
+| Gauss-Legendre | $2s$ |
+| Radau IIA | $2s-1$ |
+| Bogacki-Shampine | 3(2) |
+| Newmark | 2 |
+| Generalized-alpha | 2 |
+| Stoermer-Verlet | 2 |
 
 ## Installation
 
-install XXX-odesolver via git-clone:
+```bash
+git clone --recurse-submodules https://github.com/hozanoo/ASC-ODE.git
+cd ASC-ODE
 
-    git clone https://github.com/my-github-clone/my-ode-solver.git
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j4
 
-
-To configure and build some tests do
-
-    cd my-ode-solver
-    git submodule update --init
-    mkdir build
-    cd build
-    cmake ..
-    make
-    
-
-## Available time-stepping methods are
-...
-
-
-
-
-   
+ctest --test-dir build --output-on-failure
+```

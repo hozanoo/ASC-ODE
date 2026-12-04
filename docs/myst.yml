@@ -1,15 +1,47 @@
+
 # Jupyter Book 2 configuration, see https://jupyterbook.org and https://mystmd.org/guide/frontmatter
 version: 1
 project:
   title: ASC-ODE
   description: A C++ library for solving ordinary differential equations
+  github: https://github.com/hozanoo/ASC-ODE
   authors:
-    - name: Your Name            # put your names here
-  github: https://github.com/TUWien-ASC/ASC-ODE   # change to your fork
+  - name: Ferreira Rambo Nicolas
+  - name: Guryca Simon
+  - name: Youssef Hosan
   toc:
     - file: intro.md
-    # add more pages of your user manual here, e.g.
-    # - file: timesteppers.md
+
+    - title: 17. Implementing Time-Stepping Methods
+      children:
+        - file: exercise_17_2_2/README.md
+          title: 17.2.2 Explicit Time-Stepping
+        - file: exercise_17_4_1/README.md
+          title: 17.4.1 Implicit Time-Stepping
+
+    - title: 18. Automatic Differentiation
+      children:
+        - file: exercise_18_5/README.md
+          title: 18.5 Legendre Polynomials
+        - file: exercise_18_6/README.md
+          title: 18.6 Pendulum
+
+    - title: 19. Runge-Kutta Methods
+      children:
+        - file: exercise_19_5/README.md
+          title: 19.5 Runge-Kutta Methods
+
+    - title: 20. Automatic Step-Size Control
+      children:
+        - file: exercise_20_6/README.md
+          title: 20.6 Adaptive Time-Stepping
+
+    - title: 21. Mechanical Systems
+      children:
+        - file: exercise_21_8_1/README.md
+          title: 21.8.1 Mass-Spring Systems
+        - file: exercise_21_8_2/README.md
+          title: 21.8.2 Energy and Constraints
 
 site:
   template: book-theme
