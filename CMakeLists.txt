@@ -52,3 +52,6 @@ target_link_libraries (test_rc PUBLIC nanoblas)
 add_executable (demo_legendre demos/demo_legendre.cpp)
 add_executable (test_pendulum demos/test_pendulum.cpp)
 target_link_libraries (test_pendulum PUBLIC nanoblas)
+
+add_executable (demo_butcher_19_5 demos/demo_butcher_19_5.cpp)
+target_link_libraries (demo_butcher_19_5 PUBLIC nanoblas)
