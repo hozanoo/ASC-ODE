@@ -50,3 +50,5 @@ add_executable (test_rc demos/test_rc.cpp)
 target_link_libraries (test_rc PUBLIC nanoblas)
 
 add_executable (demo_legendre demos/demo_legendre.cpp)
+add_executable (test_pendulum demos/test_pendulum.cpp)
+target_link_libraries (test_pendulum PUBLIC nanoblas)

@@ -9,6 +9,7 @@
 
 #include <nonlinfunc.hpp>
 #include <timestepper.hpp>
+#include <implicitRK.hpp>
 
 using namespace ASC_ode;
 
@@ -50,9 +51,9 @@ public:
 
 int main(int argc, char* argv[])
 {
-  if (argc != 7)
+  if (argc != 7 && argc != 8)
   {
-    std::cerr << "Usage: test_rc steps tend R C output method\n";
+    std::cerr << "Usage: test_rc steps tend R C output method [stages]\n";
     return 1;
   }
 
@@ -86,6 +87,27 @@ int main(int argc, char* argv[])
     stepper = std::make_unique<ImplicitEuler>(rhs);
   else if (method == "crank_nicolson")
     stepper = std::make_unique<CrankNicolson>(rhs);
+  else if (method == "gauss" || method == "radau")
+  {
+    int stages = argc > 7 ? std::stoi(argv[7]) : 3;
+
+    if (stages <= 0)
+    {
+      std::cerr << "Invalid number of stages." << std::endl;
+      return 1;
+    }
+
+    Vector<> c(stages), b1(stages);
+
+    if (method == "gauss")
+      GaussLegendre(c, b1);
+    else
+      GaussRadau(c, b1);
+
+    auto [a, b] = computeABfromC(c);
+
+    stepper = std::make_unique<ImplicitRungeKutta>(rhs, a, b, c);
+  }
   else
   {
     std::cerr << "Unknown method: " << method << std::endl;
