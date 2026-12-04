@@ -1,0 +1,3 @@
+control,expected_scaling,measured_scaling,absolute_deviation
+per_unit_time,1.5,1.4995794610711797,0.0004205389288203243
+per_step,1.0,0.9962504272291782,0.003749572770821774

@@ -64,3 +64,5 @@ add_executable (demo_gauss_points_19_5 demos/demo_gauss_points_19_5.cpp)
 target_link_libraries (demo_gauss_points_19_5 PUBLIC nanoblas)
 
 
+add_executable (demo_adaptive_20_6 demos/demo_adaptive_20_6.cpp)
+target_link_libraries (demo_adaptive_20_6 PUBLIC nanoblas)
