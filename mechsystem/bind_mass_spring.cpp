@@ -1,3 +1,4 @@
+
 #include <sstream>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
@@ -35,7 +36,13 @@ PYBIND11_MODULE(mass_spring, m) {
                     [](Mass<3> & m) { return m.mass; },
                     [](Mass<3> & m, double mass) { m.mass = mass; })
       .def_property_readonly("pos",
-                             [](Mass<3> & m) { return m.pos.data(); });
+                             [](Mass<3> & m) { return m.pos.data(); })
+      .def_property("vel",
+                    [](Mass<3> & m) { return m.vel.data(); },
+                    [](Mass<3> & m, std::array<double,3> v)
+                    {
+                      m.vel = Vec<3>{v[0],v[1],v[2]};
+                    });
     ;
 
     m.def("Mass", [](double m, std::array<double,3> p)
@@ -73,6 +80,13 @@ PYBIND11_MODULE(mass_spring, m) {
                              [](Spring & s) { return s.connectors; })
       ;
 
+    py::class_<DistanceConstraint> (m, "DistanceConstraint")
+      .def(py::init<double, std::array<Connector,2>>())
+      .def_readonly("length", &DistanceConstraint::length)
+      .def_readonly("connectors", &DistanceConstraint::connectors)
+      .def_readonly("lambda_value", &DistanceConstraint::lambda)
+      ;
+
     
     py::bind_vector<std::vector<Mass<3>>>(m, "Masses3d");
     py::bind_vector<std::vector<Fix<3>>>(m, "Fixes3d");
@@ -97,6 +111,13 @@ PYBIND11_MODULE(mass_spring, m) {
       .def("add", [](MassSpringSystem<3> & mss, Mass<3> m) { return mss.addMass(m); })
       .def("add", [](MassSpringSystem<3> & mss, Fix<3> f) { return mss.addFix(f); })
       .def("add", [](MassSpringSystem<3> & mss, Spring s) { return mss.addSpring(s); })
+      .def("add", [](MassSpringSystem<3> & mss, DistanceConstraint c) {
+        return mss.addConstraint(c);
+      })
+      .def_property_readonly("constraints",
+                             [](MassSpringSystem<3> & mss) {
+                               return mss.constraints();
+                             })
       .def_property_readonly("masses", [](MassSpringSystem<3> & mss) -> auto& { return mss.masses(); })
       .def_property_readonly("fixes", [](MassSpringSystem<3> & mss) -> auto& { return mss.fixes(); })
       .def_property_readonly("springs", [](MassSpringSystem<3> & mss) -> auto& { return mss.springs(); })
@@ -106,28 +127,49 @@ PYBIND11_MODULE(mass_spring, m) {
       })
       
       .def("getState", [] (MassSpringSystem<3> & mss) {
-        Vector<> x(3*mss.masses().size());
-        Vector<> dx(3*mss.masses().size());
-        Vector<> ddx(3*mss.masses().size());
+        Vector<> x(mss.stateSize());
+        Vector<> dx(mss.stateSize());
+        Vector<> ddx(mss.stateSize());
         mss.getState (x, dx, ddx);
         return std::vector<double>(x);
       })
 
-      .def("simulate", [](MassSpringSystem<3> & mss, double tend, size_t steps) {
-        Vector<> x(3*mss.masses().size());
-        Vector<> dx(3*mss.masses().size());
-        Vector<> ddx(3*mss.masses().size());
+      .def("simulate", [](MassSpringSystem<3> & mss,
+                          double tend, int steps, double rhoinf) {
+
+        if (tend <= 0.0 || steps <= 0 ||
+            !std::isfinite(tend) ||
+            !std::isfinite(rhoinf) ||
+            rhoinf < 0.0 || rhoinf > 1.0)
+          throw std::invalid_argument("Invalid simulation parameters");
+
+        Vector<> x(mss.stateSize());
+        Vector<> dx(mss.stateSize());
+        Vector<> ddx(mss.stateSize());
         mss.getState (x, dx, ddx);
 
         auto mss_func = std::make_shared<MSS_Function<3>> (mss);
-        auto mass = std::make_shared<IdentityFunction> (x.size());
 
-        SolveODE_Alpha(tend, steps, 0.8, x, dx, ddx, mss_func, mass);
+        std::shared_ptr<NonlinearFunction> mass;
+
+        if (mss.constraints().empty())
+          {
+            mass = std::make_shared<IdentityFunction> (x.size());
+          }
+        else
+          {
+            mass = std::make_shared<Projector> (
+              x.size(), 0, mss.positionSize());
+
+            if (!mss.constraintsInitialized())
+              mss_func->initializeConstrainedState(x, dx, ddx);
+          }
+
+        SolveODE_Alpha(tend, steps, rhoinf, x, dx, ddx, mss_func, mass);
 
         mss.setState (x, dx, ddx);  
-    });
-
-
-  
-    
+      },
+      py::arg("tend"),
+      py::arg("steps"),
+      py::arg("rhoinf") = 0.8);  
 }
