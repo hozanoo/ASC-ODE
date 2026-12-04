@@ -3,6 +3,7 @@
 #include <catch2/catch_approx.hpp>
 
 #include <autodiff.hpp>
+#include <pendulum_ad.hpp>
 
 using namespace ASC_ode;
 using Catch::Approx;
@@ -153,3 +154,42 @@ TEST_CASE("AutoDiff mathematical second derivatives", "[autodiff]")
     -0.25
   );
 }
+
+
+
+TEST_CASE("Pendulum AutoDiff Jacobian", "[autodiff][pendulum]")
+{
+  const double length = 2.0;
+  const double gravity = 9.81;
+
+  PendulumAD pendulum(length, gravity);
+
+  for (double alpha : {0.0, 0.5, -1.2, 2.5})
+  {
+    Vector<> x = {alpha, 0.7};
+    Vector<> f(2);
+    Matrix<> df(2, 2);
+
+    pendulum.evaluate(x, f);
+    pendulum.evaluateDeriv(x, df);
+
+    CAPTURE(alpha);
+
+    // Check function values
+    REQUIRE(f(0) == Approx(x(1)));
+
+    REQUIRE(f(1) ==
+      Approx(-gravity / length * std::sin(alpha)).margin(1e-12));
+
+    // Check the automatically computed Jacobian
+    REQUIRE(df(0,0) == Approx(0.0).margin(1e-12));
+    REQUIRE(df(0,1) == Approx(1.0));
+
+    REQUIRE(df(1,0) ==
+      Approx(-gravity / length * std::cos(alpha)).margin(1e-12));
+
+    REQUIRE(df(1,1) == Approx(0.0).margin(1e-12));
+  }
+}
+
+
