@@ -55,3 +55,6 @@ target_link_libraries (test_pendulum PUBLIC nanoblas)
 
 add_executable (demo_butcher_19_5 demos/demo_butcher_19_5.cpp)
 target_link_libraries (demo_butcher_19_5 PUBLIC nanoblas)
+
+add_executable (demo_gauss_points_19_5 demos/demo_gauss_points_19_5.cpp)
+target_link_libraries (demo_gauss_points_19_5 PUBLIC nanoblas)
