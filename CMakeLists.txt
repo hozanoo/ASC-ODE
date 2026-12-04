@@ -49,3 +49,4 @@ endif()
 add_executable (test_rc demos/test_rc.cpp)
 target_link_libraries (test_rc PUBLIC nanoblas)
 
+add_executable (demo_legendre demos/demo_legendre.cpp)
