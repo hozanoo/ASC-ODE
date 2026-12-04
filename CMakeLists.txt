@@ -70,3 +70,6 @@ target_link_libraries (demo_adaptive_20_6 PUBLIC nanoblas)
 
 add_executable (demo_arenstorf_20_6 demos/demo_arenstorf_20_6.cpp)
 target_link_libraries (demo_arenstorf_20_6 PUBLIC nanoblas)
+
+add_executable (demo_oregonator_20_6 demos/demo_oregonator_20_6.cpp)
+target_link_libraries (demo_oregonator_20_6 PUBLIC nanoblas)
