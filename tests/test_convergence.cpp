@@ -8,6 +8,8 @@
 
 #include <nonlinfunc.hpp>
 #include <timestepper.hpp>
+#include <implicitRK.hpp>
+
 
 using namespace ASC_ode;
 
@@ -123,3 +125,64 @@ TEST_CASE("Crank-Nicolson convergence", "[convergence]")
     2.0
   );
 }
+
+
+
+namespace
+{
+
+  auto makeRKStepper(int stages, bool gauss)
+  {
+    return [stages, gauss](auto rhs)
+    {
+      Vector<> c(stages), weights(stages);
+
+      if (gauss)
+        GaussLegendre(c, weights);
+      else
+        GaussRadau(c, weights);
+
+      auto [a, b] = computeABfromC(c);
+
+      return ImplicitRungeKutta(rhs, a, b, c);
+    };
+  }
+
+}
+
+
+TEST_CASE("Gauss-Legendre 1-stage convergence")
+{
+  requireConvergenceOrder(makeRKStepper(1, true), 2, 128);
+}
+
+
+TEST_CASE("Gauss-Legendre 2-stage convergence")
+{
+  requireConvergenceOrder(makeRKStepper(2, true), 4, 64);
+}
+
+
+TEST_CASE("Gauss-Legendre 3-stage convergence")
+{
+  requireConvergenceOrder(makeRKStepper(3, true), 6, 16);
+}
+
+
+TEST_CASE("Radau IIA 1-stage convergence")
+{
+  requireConvergenceOrder(makeRKStepper(1, false), 1, 2048);
+}
+
+
+TEST_CASE("Radau IIA 2-stage convergence")
+{
+  requireConvergenceOrder(makeRKStepper(2, false), 3, 64);
+}
+
+
+TEST_CASE("Radau IIA 3-stage convergence")
+{
+  requireConvergenceOrder(makeRKStepper(3, false), 5, 32);
+}
+
