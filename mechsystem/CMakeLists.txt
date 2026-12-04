@@ -11,3 +11,5 @@ find_package(pybind11 CONFIG REQUIRED)
 
 pybind11_add_module(mass_spring bind_mass_spring.cpp)
 
+add_executable (demo_pendulum_energy demo_pendulum_energy.cpp)
+target_link_libraries (demo_pendulum_energy PUBLIC nanoblas)
