@@ -4,6 +4,7 @@
 
 #include <nonlinfunc.hpp>
 #include <timestepper.hpp>
+#include <implicitRK.hpp>
 
 #include <string>
 #include <iomanip>
@@ -52,7 +53,8 @@ int main(int argc, char* argv[])
 
   Vector<> y = { 1, 0 };  // initializer list
   auto rhs = std::make_shared<MassSpring>(1.0, 1.0);
-  
+
+
   std::string method = argc > 4 ? argv[4] : "explicit";
 
   std::unique_ptr<TimeStepper> stepper;
@@ -65,18 +67,52 @@ int main(int argc, char* argv[])
     stepper = std::make_unique<ImplicitEuler>(rhs);
   else if (method == "crank_nicolson")
     stepper = std::make_unique<CrankNicolson>(rhs);
+  else if (method == "gauss2")
+  {
+    // 2-stage Gauss-Legendre, tabulated Butcher tableau
+    stepper = std::make_unique<ImplicitRungeKutta>(
+      rhs, Gauss2a, Gauss2b, Gauss2c);
+  }
+  else if (method == "gauss3")
+  {
+    // 3-stage Gauss-Legendre, points tabulated, compute a and b
+    auto [Gauss3a,Gauss3b] = computeABfromC (Gauss3c);
+    stepper = std::make_unique<ImplicitRungeKutta>(
+      rhs, Gauss3a, Gauss3b, Gauss3c);
+  }
+  else if (method == "gauss" || method == "radau")
+  {
+    int stages = argc > 5 ? std::stoi(argv[5]) : 3;
+
+    if (stages <= 0)
+    {
+      std::cerr << "Invalid number of stages." << std::endl;
+      return 1;
+    }
+
+    Vector<> c(stages), b1(stages);
+
+    if (method == "gauss")
+      GaussLegendre(c, b1);
+    else
+      GaussRadau(c, b1);
+
+    auto [a, b] = computeABfromC(c);
+
+    stepper = std::make_unique<ImplicitRungeKutta>(rhs, a, b, c);
+  }
   else
   {
     std::cerr << "Unknown method: " << method << std::endl;
     return 1;
   }
-  
+
   // ImplicitEuler stepper(rhs);
 
   std::ofstream outfile(
       argc > 3 ? argv[3] : "output_test_ode.txt"
   );
-  outfile << std::setprecision(17);  
+  outfile << std::setprecision(17);
   std::cout << 0.0 << "  " << y(0) << " " << y(1) << std::endl;
   outfile << 0.0 << "  " << y(0) << " " << y(1) << std::endl;
 
