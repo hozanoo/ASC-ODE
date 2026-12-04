@@ -7,6 +7,7 @@
 #include <vector>
 
 #include <adaptive.hpp>
+#include <embeddedRK.hpp>
 
 using namespace ASC_ode;
 using Catch::Approx;
@@ -241,4 +242,47 @@ TEST_CASE("Adaptive scaled error norm", "[adaptive]")
     scaled(yold, ylow, yhigh)
     == Approx(expectedScaled)
   );
+}
+
+
+TEST_CASE("Bogacki-Shampine embedded error estimation", "[adaptive]")
+{
+  auto rhs = std::make_shared<ScalarDecay>();
+
+  BogackiShampine stepper(rhs);
+
+  ExplicitRungeKutta high(
+    rhs,
+    BogackiShampineA,
+    BogackiShampineB,
+    BogackiShampineC
+  );
+
+  ExplicitRungeKutta low(
+    rhs,
+    BogackiShampineA,
+    BogackiShampineBHat,
+    BogackiShampineC
+  );
+
+  Vector<> y = {1.0};
+  Vector<> yhigh = {1.0};
+  Vector<> ylow = {1.0};
+
+  double tau = 0.2;
+
+  high.doStep(tau, yhigh);
+  low.doStep(tau, ylow);
+
+  double error = stepper.doStepWithError(tau, y);
+
+  REQUIRE(stepper.order() == 2);
+
+  REQUIRE(y(0) == Approx(yhigh(0)).margin(1e-14));
+
+  REQUIRE(
+    error == Approx(std::abs(yhigh(0) - ylow(0))).margin(1e-14)
+  );
+
+  REQUIRE(error > 0.0);
 }

@@ -10,6 +10,7 @@
 #include <timestepper.hpp>
 #include <implicitRK.hpp>
 #include <explicitRK.hpp>
+#include <embeddedRK.hpp>
 
 using namespace ASC_ode;
 
@@ -267,5 +268,34 @@ TEST_CASE("Explicit Runge-Kutta rejects implicit tableau")
   REQUIRE_THROWS_AS(
     ExplicitRungeKutta(rhs, a, b, c),
     std::invalid_argument
+  );
+}
+
+
+TEST_CASE("Bogacki-Shampine third-order convergence")
+{
+  requireConvergenceOrder(
+    [](auto rhs)
+    {
+      return BogackiShampine(rhs);
+    },
+    3, 64
+  );
+}
+
+
+TEST_CASE("Bogacki-Shampine second-order convergence")
+{
+  requireConvergenceOrder(
+    [](auto rhs)
+    {
+      return ExplicitRungeKutta(
+        rhs,
+        BogackiShampineA,
+        BogackiShampineBHat,
+        BogackiShampineC
+      );
+    },
+    2, 128
   );
 }

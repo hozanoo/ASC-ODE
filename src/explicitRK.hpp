@@ -46,7 +46,9 @@ namespace ASC_ode
             );
     }
 
-    void doStep(double tau, VectorView<double> y) override
+
+  private:
+    void computeStages(double tau, VectorView<double> y)
     {
       // Evaluate the stage slopes
       for (size_t i = 0; i < m_stages; i++)
@@ -62,11 +64,41 @@ namespace ASC_ode
           m_k.range(i*m_n, (i+1)*m_n)
         );
       }
+    }
 
+    void updateSolution(double tau,
+                        VectorView<double> y,
+                        const Vector<>& weights)
+    {
       // Update the solution
       for (size_t i = 0; i < m_stages; i++)
-        y += tau * m_b(i)
+        y += tau * weights(i)
              * m_k.range(i*m_n, (i+1)*m_n);
+    }
+
+  public:
+    void doStep(double tau, VectorView<double> y) override
+    {
+      computeStages(tau, y);
+      updateSolution(tau, y, m_b);
+    }
+
+    void doStepPair(double tau,
+                    VectorView<double> y,
+                    VectorView<double> ylow,
+                    const Vector<>& bHat)
+    {
+      if (bHat.size() != m_stages ||
+          y.size() != m_n ||
+          ylow.size() != m_n)
+        throw std::invalid_argument("Invalid embedded RK dimensions");
+
+      ylow = y;
+
+      computeStages(tau, y);
+
+      updateSolution(tau, ylow, bHat);
+      updateSolution(tau, y, m_b);
     }
   };
 
