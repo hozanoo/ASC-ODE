@@ -434,7 +434,8 @@ public:
   }
 
   
-  virtual void evaluateDeriv (VectorView<double> x, MatrixView<double> df) const override
+
+  void evaluateDerivNumerical (VectorView<double> x, MatrixView<double> df) const
   {
     // numerical differentiation, the exact derivative is an exercise
     double eps = 1e-8;
@@ -450,7 +451,116 @@ public:
         df.col(i) = 1/(2*eps) * (fr-fl);
       }
   }
-  
+
+
+  virtual void evaluateDeriv (VectorView<double> x, MatrixView<double> df) const override
+  {
+    df = 0.0;
+
+    size_t n = mss.positionSize();
+
+    auto position = [&](Connector con, size_t d)
+    {
+      if (con.type == Connector::FIX)
+        return mss.fixes()[con.nr].pos(d);
+
+      return x(D*con.nr+d);
+    };
+
+    // Exact derivatives of spring forces
+    for (const auto & spring : mss.springs())
+      {
+        auto [c1,c2] = spring.connectors;
+
+        std::array<double,D> r;
+        double r2 = 0.0;
+
+        for (size_t d = 0; d < D; d++)
+          {
+            r[d] = position(c1,d)-position(c2,d);
+            r2 += r[d]*r[d];
+          }
+
+        double length = std::sqrt(r2);
+
+        if (!std::isfinite(length) || length == 0.0)
+          throw std::domain_error("Invalid spring length");
+
+        double length3 = length*length*length;
+
+        for (size_t i = 0; i < D; i++)
+          for (size_t j = 0; j < D; j++)
+            {
+              double delta = i == j ? 1.0 : 0.0;
+
+              double H = spring.stiffness *
+                ((1.0-spring.length/length)*delta
+                 + spring.length*r[i]*r[j]/length3);
+
+              if (c1.type == Connector::MASS)
+                {
+                  double mass1 = mss.masses()[c1.nr].mass;
+
+                  df(D*c1.nr+i,D*c1.nr+j) -= H/mass1;
+
+                  if (c2.type == Connector::MASS)
+                    df(D*c1.nr+i,D*c2.nr+j) += H/mass1;
+                }
+
+              if (c2.type == Connector::MASS)
+                {
+                  double mass2 = mss.masses()[c2.nr].mass;
+
+                  df(D*c2.nr+i,D*c2.nr+j) -= H/mass2;
+
+                  if (c1.type == Connector::MASS)
+                    df(D*c2.nr+i,D*c1.nr+j) += H/mass2;
+                }
+            }
+      }
+
+    // Exact derivatives of distance constraints
+    for (size_t k = 0; k < mss.constraints().size(); k++)
+      {
+        const auto & constraint = mss.constraints()[k];
+        auto [c1,c2] = constraint.connectors;
+
+        double lambda = x(n+k);
+
+        for (size_t d = 0; d < D; d++)
+          {
+            double r = position(c1,d)-position(c2,d);
+
+            if (c1.type == Connector::MASS)
+              {
+                size_t i = D*c1.nr+d;
+                double mass1 = mss.masses()[c1.nr].mass;
+
+                df(i,i) += 2.0*lambda/mass1;
+
+                df(i,n+k) += 2.0*r/mass1;
+                df(n+k,i) += 2.0*r;
+
+                if (c2.type == Connector::MASS)
+                  df(i,D*c2.nr+d) -= 2.0*lambda/mass1;
+              }
+
+            if (c2.type == Connector::MASS)
+              {
+                size_t i = D*c2.nr+d;
+                double mass2 = mss.masses()[c2.nr].mass;
+
+                df(i,i) += 2.0*lambda/mass2;
+
+                df(i,n+k) -= 2.0*r/mass2;
+                df(n+k,i) -= 2.0*r;
+
+                if (c1.type == Connector::MASS)
+                  df(i,D*c1.nr+d) -= 2.0*lambda/mass2;
+              }
+          }
+      }
+  }  
 };
 
 #endif

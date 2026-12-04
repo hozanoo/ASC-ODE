@@ -49,6 +49,10 @@ if(BUILD_TESTING)
   add_executable(test_adaptive tests/test_adaptive.cpp)
   target_link_libraries(test_adaptive PRIVATE nanoblas Catch2::Catch2WithMain)
   catch_discover_tests(test_adaptive)
+  
+  add_executable(test_mass_spring_jacobian tests/test_mass_spring_jacobian.cpp)
+  target_link_libraries(test_mass_spring_jacobian PRIVATE nanoblas Catch2::Catch2WithMain)
+  catch_discover_tests(test_mass_spring_jacobian)
 endif()
 
 add_executable (test_rc demos/test_rc.cpp)
