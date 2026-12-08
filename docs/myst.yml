@@ -9,8 +9,14 @@ project:
   - name: Ferreira Rambo Nicolas
   - name: Guryca Simon
   - name: Youssef Hosan
+
+  static_files:
+    - visualizations
   toc:
     - file: intro.md
+
+    - file: interactive.md
+      title: Interactive 3D Simulations
 
     - title: 17. Implementing Time-Stepping Methods
       children:
