@@ -1,0 +1,6 @@
+/* Interactive 3D visualizations */
+iframe[src*="/visualizations/"] {
+    width: 100% !important;
+    height: 640px !important;
+    aspect-ratio: auto !important;
+}

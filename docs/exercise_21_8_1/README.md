@@ -120,6 +120,13 @@ A triangulated mass-spring structure with a suspended load.
 
 ![Crane displacement](structures/crane_displacement.png)
 
+#### Interactive 3D Visualization
+
+```{iframe} https://hozanoo.github.io/ASC-ODE/visualizations/crane.html
+:width: 100%
+```
+
+
 ### Constrained Double Pendulum
 
 The two springs are replaced by rigid distance constraints.
@@ -129,6 +136,12 @@ Maximum constraint residual: 1.0535e-11.
 ![Double pendulum](structures/double_pendulum_structure.png)
 
 ![Constraint residuals](structures/double_pendulum_constraints.png)
+
+#### Interactive 3D Visualization
+
+```{iframe} https://hozanoo.github.io/ASC-ODE/visualizations/double_pendulum.html
+:width: 100%
+```
 
 ### Spinning Top
 
