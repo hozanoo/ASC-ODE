@@ -7,9 +7,9 @@ TU Wien — Winter Semester 2026/27
 
 **Project Authors**
 
+- Youssef Hosan
 - Ferreira Rambo Nicolas
 - Guryca Simon
-- Youssef Hosan
 
 This project extends the ASC-ODE C++ library with
 numerical integration methods, automatic differentiation,
