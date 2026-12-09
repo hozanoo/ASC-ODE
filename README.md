@@ -7,9 +7,9 @@ A package for solving ordinary differential equations.
 Numerical Simulation and Scientific Computing I (360.242)  
 TU Wien – Winter Semester 2026/27
 
-- Ferreira Rambo Nicolas
+- Youssef Hosan 
+- Ferreira Rambo Nicolas 
 - Guryca Simon
-- Youssef Hosan
 
 ## Documentation
 
